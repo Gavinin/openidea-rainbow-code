@@ -2,10 +2,11 @@ id = "gavinin.openidea-rainbow-code"
 name = "Rainbow Code"
 version = "0.2.0"
 description = "An OpenIDEA plugin that colors identifiers per file: names sharing a prefix or suffix get one color, different groups get different colors. Ships Rainbow Code Dark/Light themes with curated palettes."
-authors = []
+authors = ["Gavinin"]
 categories = ["tools"]
 engines.openidea = "^1.3"
 wasm = "dist/plugin.wasm"
+icon = "assets/logo.svg"
 
 [capabilities]
 required = ["editor.read"]
