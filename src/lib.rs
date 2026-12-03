@@ -195,6 +195,26 @@ mod tests {
     }
 
     #[test]
+    fn unicode_script_region_does_not_panic() {
+        // Registry review repro (0.2.0): the `</script` probe sliced through
+        // `名` and panicked instead of returning tokens.
+        let _host = MockHost::install().with_capabilities(&["editor.read"]);
+        let mut plugin = Main;
+        let tokens = plugin.semantic_tokens(&doc("html", "<script>const 名称 = 1;</script>"));
+        assert_eq!(tokens.len(), 4); // script, const, 名称, script
+    }
+
+    #[test]
+    fn yaml_empty_list_item_does_not_panic() {
+        // Registry review repro (0.2.0): `- ` at end of line indexed past the
+        // line end.
+        let _host = MockHost::install().with_capabilities(&["editor.read"]);
+        let mut plugin = Main;
+        let tokens = plugin.semantic_tokens(&doc("yaml", "items:\n  - \n"));
+        assert_eq!(tokens.len(), 1); // only `items`
+    }
+
+    #[test]
     fn skips_oversized_documents() {
         let _host = MockHost::install();
         let mut plugin = Main;
