@@ -1,5 +1,9 @@
 # openidea-rainbow-code
 
+<p align="center">
+  <img src="assets/logo.png" alt="Rainbow Code logo — rainbow-colored code text" width="560">
+</p>
+
 **Rainbow Code** is an OpenIDEA plugin that colors identifiers per file:
 identifiers sharing a prefix or suffix (`userName`/`userAge`,
 `fooCount`/`barCount`) get the same color, and different groups get different

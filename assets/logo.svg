@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-label="Rainbow Code logo">
+  <rect width="1280" height="640" fill="#2b2b2b"/>
+  <g font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="200" font-weight="bold" text-anchor="middle">
+    <text x="280" y="283" fill="#E8BA36">H</text>
+    <text x="400" y="283" fill="#359FF4">e</text>
+    <text x="520" y="283" fill="#C98BC6">l</text>
+    <text x="640" y="283" fill="#54A857">l</text>
+    <text x="760" y="283" fill="#E07C10">o</text>
+    <text x="520" y="543" fill="#20B2A0">w</text>
+    <text x="640" y="543" fill="#8E9CF0">o</text>
+    <text x="760" y="543" fill="#9FBF6B">r</text>
+    <text x="880" y="543" fill="#E8BA36">l</text>
+    <text x="1000" y="543" fill="#359FF4">d</text>
+  </g>
+</svg>
