@@ -35,3 +35,9 @@ openidea-plugin link             # load this folder in the IDE (Settings › Plu
 Edit loop: edit → `openidea-plugin build` → Find Action › **Reload Plugins**.
 The command **Rainbow Code: Identifier Count** reports the scan for the
 active file. See `AGENTS.md` for platform constraints and architecture notes.
+
+## License
+
+Apache License 2.0 — see [LICENSE](LICENSE). You may use, modify, and
+distribute this plugin, including commercially. Planned
+subscription/premium features will be distributed under separate terms.
