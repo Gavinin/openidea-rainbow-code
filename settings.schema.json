@@ -1,0 +1,26 @@
+{
+  "properties": {
+    "enabled": {
+      "type": "boolean",
+      "title": "Color identifiers",
+      "description": "Identifiers sharing a prefix or suffix get one color; every other identifier gets its own color.",
+      "default": true
+    },
+    "colors": {
+      "type": "integer",
+      "title": "Number of colors",
+      "description": "How many palette slots groups are spread over (2–8).",
+      "default": 6,
+      "minimum": 2,
+      "maximum": 8
+    },
+    "minWordLength": {
+      "type": "integer",
+      "title": "Minimum prefix/suffix length",
+      "description": "Shared words shorter than this many characters never form a group (1–4).",
+      "default": 2,
+      "minimum": 1,
+      "maximum": 4
+    }
+  }
+}

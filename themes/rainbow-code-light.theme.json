@@ -1,0 +1,8 @@
+// Rainbow Code Light: UI falls back to the built-in light base theme; the
+// editor scheme carries the curated identifier palette.
+{
+  "id": "rainbow-code-light",
+  "name": "Rainbow Code Light",
+  "kind": "light",
+  "tokens": {}
+}

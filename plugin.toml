@@ -1,0 +1,44 @@
+id = "gavinin.openidea-rainbow-code"
+name = "Rainbow Code"
+version = "0.2.0"
+description = "An OpenIDEA plugin that colors identifiers per file: names sharing a prefix or suffix get one color, different groups get different colors. Ships Rainbow Code Dark/Light themes with curated palettes."
+authors = []
+categories = ["tools"]
+engines.openidea = "^1.3"
+wasm = "dist/plugin.wasm"
+
+[capabilities]
+required = ["editor.read"]
+
+[[contributes.commands]]
+id = "identifier-count"
+title = "Rainbow Code: Identifier Count"
+category = "Rainbow Code"
+
+# Semantic tokens color identifiers in built-in languages. The list mirrors
+# `LANGUAGES` in src/lang.rs; each id is a built-in OpenIDEA language.
+[[contributes.providers]]
+kinds = ["semantic-tokens"]
+languages = [
+  "java", "kotlin", "scala", "fsharp",
+  "c", "cpp", "csharp", "gdscript", "gdshader",
+  "javascript", "javascriptreact", "typescript", "typescriptreact",
+  "html", "xml", "vue", "jinja", "jinja-html",
+  "python", "dart", "rust", "go", "php",
+  "yaml",
+]
+
+[contributes.settings]
+title = "Rainbow Code"
+schema = "settings.schema.json"
+
+# Curated palettes for the eight palette slots. The plugin works on any theme
+# (3–4 slots are distinct in the default themes); select one of these under
+# Settings › Appearance for the full rainbow.
+[[contributes.themes]]
+path = "themes/rainbow-code-dark.theme.json"
+editor-scheme = "themes/rainbow-code-dark.scheme.json"
+
+[[contributes.themes]]
+path = "themes/rainbow-code-light.theme.json"
+editor-scheme = "themes/rainbow-code-light.scheme.json"

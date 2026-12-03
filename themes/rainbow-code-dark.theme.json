@@ -1,0 +1,8 @@
+// Rainbow Code Dark: UI falls back to the built-in dark base theme; the
+// editor scheme carries the curated identifier palette.
+{
+  "id": "rainbow-code-dark",
+  "name": "Rainbow Code Dark",
+  "kind": "dark",
+  "tokens": {}
+}
