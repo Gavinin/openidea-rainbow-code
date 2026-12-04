@@ -1,6 +1,6 @@
 [package]
 name = "openidea-rainbow-code"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 license = "Apache-2.0"
 publish = false
@@ -13,6 +13,8 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 openidea-plugin = { git = "https://github.com/l0ng-ai/openidea", tag = "v0.1.56" }
+# Decoding `other` event payloads (file-closed delivers a JSON path string).
+serde_json = "1"
 
 [profile.release]
 opt-level = "s"

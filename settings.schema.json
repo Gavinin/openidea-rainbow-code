@@ -21,6 +21,13 @@
       "default": 2,
       "minimum": 1,
       "maximum": 4
+    },
+    "palette": {
+      "type": "string",
+      "title": "Palette",
+      "description": "Match the editor background: dark for dark themes, light for light themes.",
+      "enum": ["dark", "light"],
+      "default": "dark"
     }
   }
 }

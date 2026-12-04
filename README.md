@@ -12,21 +12,22 @@ easy to trace through a file.
 
 ## How it works
 
-- A semantic-tokens provider (`src/lib.rs`) scans the open document
-  (`src/scan.rs`), skipping comments, strings, numbers and keywords per
-  language (`src/lang.rs`; 24 languages including Java/Kotlin/Scala/F#, C/C++/
-  C#/GDScript, JS/TS, HTML/XML/Vue/Jinja, PHP, Python/Dart/Rust/Go, YAML).
+- The plugin scans the open document (`src/scan.rs`), skipping comments,
+  strings, numbers and keywords per language (`src/lang.rs`; 24 languages
+  including Java/Kotlin/Scala/F#, C/C++/C#/GDScript, JS/TS,
+  HTML/XML/Vue/Jinja, PHP, Python/Dart/Rust/Go, YAML).
 - Identifiers are split into words and grouped by shared first/last word;
   each group hashes (FNV-1a) to one of eight palette slots, so colors are
   deterministic and never reshuffle when you edit (`src/group.rs`).
-- OpenIDEA semantic tokens carry no colors, so slots map onto theme token
-  kinds (`src/palette.rs`). On the stock themes 3–4 slots are visibly
-  distinct; the bundled **Rainbow Code Dark** / **Rainbow Code Light** themes
-  (`themes/`) give all eight slots curated colors with ≥ 4.5:1 WCAG contrast.
-  Select one under Settings › Appearance for the full effect.
+- Colors are pushed as `set-styled` editor decorations carrying their own
+  hex foreground (`src/palette.rs`), so they work on every theme, and open
+  editors are colored as soon as the plugin loads — no edit or reopen needed.
+  Both palettes hold ≥ 4.5:1 WCAG contrast; pick the one matching your
+  background in the settings.
 
 Settings (Settings › Rainbow Code): enable/disable, number of colors (2–8,
-default 6), minimum shared-word length (default 2).
+default 6), minimum shared-word length (default 2), and the dark/light
+palette.
 
 ## Development
 

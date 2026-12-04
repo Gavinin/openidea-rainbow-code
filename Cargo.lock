@@ -106,9 +106,10 @@ dependencies = [
 
 [[package]]
 name = "openidea-rainbow-code"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "openidea-plugin",
+ "serde_json",
 ]
 
 [[package]]
