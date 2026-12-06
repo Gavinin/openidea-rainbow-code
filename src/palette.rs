@@ -1,23 +1,47 @@
-//! Group → theme style: the eight palette slots.
+//! Group → theme style: the twelve palette slots.
 //!
 //! Semantic tokens carry no colors; a slot is a `(kind, modifiers)` pair the
 //! editor styles through its theme's `--syn-*` variables. The usable slots
 //! were verified against the host renderer (`src/editor/lsp/semantic/index.ts`
-//! `TYPE_CLASS`): kinds missing from that table (`event`, `number`, `string`,
-//! `keyword`, …) render invisibly, and `variable`/`parameter` are excluded on
-//! purpose — they are unstyled in the default themes and get re-hashed per
-//! *name* when the built-in "Semantic highlighting" preference is on, which
-//! would break group colors.
+//! `TYPE_CLASS`/`MODIFIER_CLASS` + `src/editor/lsp/theme.ts`): kinds missing
+//! from the renderer table (`event`, `number`, `string`, `keyword`, …) render
+//! invisibly. `variable`/`parameter` are never emitted bare — they are plain
+//! in the default themes and get re-hashed per *name* when the built-in
+//! "Semantic highlighting" preference is on; the `default-library` modifier
+//! keeps them immune (it is in the renderer's `NOT_LOCAL` set) and routes to
+//! `--syn-builtin`, which is distinct in the default themes.
 //!
 //! Slot order front-loads the kinds that are distinct in the default themes
-//! (blue function declarations, purple properties, olive annotations); the
-//! bundled Rainbow Code themes give every slot its own curated color.
+//! (blue function declarations, purple properties, olive annotations); slots
+//! 9–11 only differ from their base kind in the bundled Rainbow Code themes,
+//! which give every slot its own curated color.
 
 use openidea_plugin::Range;
 use openidea_plugin::semantic_tokens::{SemanticToken, TokenKind, TokenModifier};
 
 /// Number of palette slots; the `colors` setting clamps to this.
-pub const SLOTS: usize = 8;
+pub const SLOTS: usize = 12;
+
+/// Default-theme render class per slot: slots whose color falls back to the
+/// same `--syn-*` variable in themes that do not override the slot colors
+/// (decorator→annotation, namespace→type, static-property→property,
+/// builtin-type/builtin-function→builtin). Co-occurring names prefer
+/// distinct render classes so they stay visually distinct even outside the
+/// bundled Rainbow Code themes. The class id is the representative slot.
+pub const RENDER_CLASS: [usize; SLOTS] = [
+    0, // function declaration
+    1, // property
+    2, // annotation
+    2, // decorator → --syn-annotation
+    4, // constant
+    5, // type
+    5, // namespace → --syn-type
+    7, // function call
+    8, // builtin
+    1, // static property → --syn-property
+    8, // builtin type → --syn-builtin
+    8, // builtin function → --syn-builtin
+];
 
 /// The token for one palette slot. `slot` wraps modulo [`SLOTS`].
 pub fn token(range: Range, slot: usize) -> SemanticToken {
@@ -31,7 +55,18 @@ pub fn token(range: Range, slot: usize) -> SemanticToken {
         // Plain in the default themes; colored by the bundled themes.
         5 => SemanticToken::new(range, TokenKind::Class),
         6 => SemanticToken::new(range, TokenKind::Namespace),
-        _ => SemanticToken::new(range, TokenKind::Function),
+        7 => SemanticToken::new(range, TokenKind::Function),
+        // Distinct in the default themes (--syn-builtin purple); the
+        // default-library modifier also shields the variable kind from the
+        // IDE's built-in per-name rainbow re-hash.
+        8 => SemanticToken::new(range, TokenKind::Variable).modifier(TokenModifier::DefaultLibrary),
+        // Colored only by the bundled themes (--syn-static-property falls
+        // back to --syn-property elsewhere). `property` is not a rainbow type.
+        9 => SemanticToken::new(range, TokenKind::Property).modifier(TokenModifier::Static),
+        // Colored only by the bundled themes (--syn-builtin-type and
+        // --syn-builtin-function fall back to --syn-builtin elsewhere).
+        10 => SemanticToken::new(range, TokenKind::Type).modifier(TokenModifier::DefaultLibrary),
+        _ => SemanticToken::new(range, TokenKind::Function).modifier(TokenModifier::DefaultLibrary),
     }
 }
 

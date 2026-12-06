@@ -28,6 +28,11 @@ easy to trace through a file.
 Settings (Settings › Rainbow Code): enable/disable, number of colors (2–8,
 default 6), minimum shared-word length (default 2).
 
+Note: the IDE asks a semantic-tokens provider for a document's tokens only
+when the document opens or changes. Files already open when the plugin is
+installed or reloaded are colored after their next edit; newly opened files
+are colored immediately.
+
 ## Development
 
 ```sh

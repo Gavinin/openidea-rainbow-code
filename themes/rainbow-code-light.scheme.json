@@ -1,8 +1,9 @@
-// The eight palette slots of the Rainbow Code plugin (see src/palette.rs),
+// The twelve palette slots of the Rainbow Code plugin (see src/palette.rs),
 // plus the IDE's own rainbow scale aligned to the same palette. Every color
 // has ≥ 4.5:1 WCAG contrast against a white editor background.
 // Hues: blue 212°, purple 282°, green 131°, orange 23°, dark yellow 47°,
-//       red 1°, magenta 331°, yellow-green 97°.
+//       red 1°, magenta 331°, yellow-green 97°, teal 180°, indigo 252°,
+//       pink 338°, brown 45°.
 {
   "name": "Rainbow Code Light",
   "tokens": {
@@ -15,6 +16,11 @@
     "--syn-type": "#bc5150",
     "--syn-namespace": "#9b3b6a",
     "--syn-function-call": "#2F7A01",
+    "--syn-builtin": "#007B7B",
+    "--syn-static-property": "#5537C8",
+    "--syn-static-property-italic": "normal",
+    "--syn-builtin-type": "#D61A6C",
+    "--syn-builtin-function": "#6A4A00",
 
     "--syn-rainbow-1": "#0E4A8E",
     "--syn-rainbow-2": "#7710A3",

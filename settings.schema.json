@@ -9,10 +9,10 @@
     "colors": {
       "type": "integer",
       "title": "Number of colors",
-      "description": "How many palette slots groups are spread over (2–8).",
-      "default": 6,
+      "description": "How many palette slots groups are spread over (2–12).",
+      "default": 12,
       "minimum": 2,
-      "maximum": 8
+      "maximum": 12
     },
     "minWordLength": {
       "type": "integer",

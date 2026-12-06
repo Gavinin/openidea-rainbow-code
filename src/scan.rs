@@ -33,9 +33,7 @@ impl RegionEnd {
     fn matches(self, text: &str, i: usize, end: usize) -> bool {
         match self {
             RegionEnd::Exact(pat) => at(text, i, end, pat),
-            RegionEnd::AsciiCi(pat) => {
-                i + pat.len() <= end && text[i..i + pat.len()].eq_ignore_ascii_case(pat)
-            }
+            RegionEnd::AsciiCi(pat) => at_ci(text, i, end, pat),
         }
     }
 }
@@ -43,6 +41,12 @@ impl RegionEnd {
 /// `pat` (ASCII) occurs at byte offset `i`, inside the `end` bound.
 fn at(text: &str, i: usize, end: usize, pat: &str) -> bool {
     i + pat.len() <= end && text.get(i..i + pat.len()) == Some(pat)
+}
+
+/// Same, ASCII case-insensitively. `get` keeps a pattern end that lands
+/// inside a multi-byte character from panicking the slice.
+fn at_ci(text: &str, i: usize, end: usize, pat: &str) -> bool {
+    i + pat.len() <= end && text.get(i..i + pat.len()).map_or(false, |s| s.eq_ignore_ascii_case(pat))
 }
 
 fn char_at(text: &str, i: usize, end: usize) -> Option<char> {
@@ -292,7 +296,7 @@ fn scan_markup(text: &str, spec: &LangSpec, markup: MarkupSpec, out: &mut Vec<Ra
         if markup.php && at(text, i, end, "<?") {
             // Code regions: `<?php … ?>`, `<?= … ?>`, short `<? … ?>`.
             // `<?xml` in prose (templates) is not PHP.
-            let ci = |pat: &str| i + pat.len() <= end && text[i..i + pat.len()].eq_ignore_ascii_case(pat);
+            let ci = |pat: &str| at_ci(text, i, end, pat);
             if ci("<?xml") {
                 i += 1;
                 continue;
@@ -346,6 +350,9 @@ fn scan_yaml_line(line: &str, base: usize, out: &mut Vec<Range<usize>>) {
         while i < bytes.len() && bytes[i] == b' ' {
             i += 1;
         }
+    }
+    if i >= bytes.len() {
+        return; // `- ` alone on the line: an empty sequence item, no key.
     }
     let key_start;
     let key_end;
@@ -544,5 +551,28 @@ mod tests {
         let text = "<?xml version=\"1.0\"?>\n<?php $x = 1; ?>";
         let got = names(text, "php");
         assert_eq!(got, ["$x"]);
+    }
+
+    #[test]
+    fn script_terminator_check_survives_unicode() {
+        // `</script` is 8 bytes; probing it at `const` ends mid-`名` — a
+        // naive slice would panic. HTML has no keywords, so `const` shows.
+        let got = names("<script>const 名称 = 1;</script>", "html");
+        assert_eq!(got, ["script", "const", "名称", "script"]);
+    }
+
+    #[test]
+    fn php_open_tag_probes_survive_unicode() {
+        // The `<?xml`/`<?php` probes at `<?é名` end inside `名`.
+        let got = names("<?é名\n", "php");
+        assert_eq!(got, ["é名"]);
+    }
+
+    #[test]
+    fn yaml_empty_list_item_at_end_of_line() {
+        // `- ` at EOL (also the intermediate state while typing a list):
+        // after the markers there is no key, and no panic.
+        let got = names("items:\n  - \n", "yaml");
+        assert_eq!(got, ["items"]);
     }
 }

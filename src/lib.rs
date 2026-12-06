@@ -2,10 +2,9 @@
 //!
 //! Identifiers that share a prefix or suffix (`userName`/`userAge`,
 //! `fooCount`/`barCount`) form a group and get one color; different groups
-//! get different colors, assigned deterministically by hashing the group key.
-//! Colors come from the theme: each group maps to one of eight palette slots
-//! (see `palette.rs`), and the bundled Rainbow Code Dark/Light themes give
-//! every slot a curated color.
+//! get different colors. Colors come from the theme: each group maps to one
+//! of twelve palette slots (see `palette.rs`), and the bundled Rainbow Code
+//! Dark/Light themes give every slot a curated color.
 
 mod group;
 mod lang;
@@ -33,7 +32,7 @@ struct Config {
 
 impl Default for Config {
     fn default() -> Self {
-        Self { enabled: true, colors: 6, min_word: 2 }
+        Self { enabled: true, colors: palette::SLOTS, min_word: 2 }
     }
 }
 
@@ -165,14 +164,15 @@ mod tests {
         let _host = MockHost::install();
         let mut plugin = Main;
         // userName/userAge share the prefix `user`; the emoji keeps UTF-16
-        // column math honest (one emoji = two UTF-16 units).
+        // column math honest (one emoji = two UTF-16 units). Compare the
+        // (kind, modifiers) signature: several slots share a kind now.
         let text = "let userName = \"🎉\";\nlet userAge = userName;\nlet zebra = 1;";
         let tokens = plugin.semantic_tokens(&doc("rust", text));
-        let by_kind = |kind| tokens.iter().filter(|t| t.kind == kind).count();
-        let name_kind = tokens[0].kind;
-        assert_eq!(tokens[1].kind, name_kind, "userAge groups with userName");
-        assert_eq!(by_kind(name_kind), 3, "userName twice + userAge once");
-        assert_ne!(tokens[3].kind, name_kind, "unrelated singleton (overwhelmingly likely)");
+        let sig = |t: &SemanticToken| (t.kind, t.modifiers.clone());
+        let name_sig = sig(&tokens[0]);
+        assert_eq!(sig(&tokens[1]), name_sig, "userAge groups with userName");
+        assert_eq!(tokens.iter().filter(|t| sig(t) == name_sig).count(), 3, "userName twice + userAge once");
+        assert_ne!(sig(&tokens[3]), name_sig, "unrelated singleton probes a free slot");
         // userAge starts after `let ` = 4 ASCII columns on line 1.
         assert_eq!(tokens[1].range.start, Position { line: 1, character: 4 });
     }
@@ -195,6 +195,26 @@ mod tests {
     }
 
     #[test]
+    fn unicode_script_region_does_not_panic() {
+        // Registry review repro (0.2.0): the `</script` probe sliced through
+        // `名` and panicked instead of returning tokens.
+        let _host = MockHost::install().with_capabilities(&["editor.read"]);
+        let mut plugin = Main;
+        let tokens = plugin.semantic_tokens(&doc("html", "<script>const 名称 = 1;</script>"));
+        assert_eq!(tokens.len(), 4); // script, const, 名称, script
+    }
+
+    #[test]
+    fn yaml_empty_list_item_does_not_panic() {
+        // Registry review repro (0.2.0): `- ` at end of line indexed past the
+        // line end.
+        let _host = MockHost::install().with_capabilities(&["editor.read"]);
+        let mut plugin = Main;
+        let tokens = plugin.semantic_tokens(&doc("yaml", "items:\n  - \n"));
+        assert_eq!(tokens.len(), 1); // only `items`
+    }
+
+    #[test]
     fn skips_oversized_documents() {
         let _host = MockHost::install();
         let mut plugin = Main;
@@ -210,7 +230,7 @@ mod tests {
     #[test]
     fn config_parsing_and_clamps() {
         let cfg = Config::from_values(None, None, None);
-        assert!((cfg.enabled, cfg.colors, cfg.min_word) == (true, 6, 2));
+        assert!((cfg.enabled, cfg.colors, cfg.min_word) == (true, palette::SLOTS, 2));
         let cfg = Config::from_values(Some(false), Some(99), Some(0));
         assert!((cfg.enabled, cfg.colors, cfg.min_word) == (false, palette::SLOTS, 1));
     }
@@ -226,13 +246,17 @@ mod tests {
     #[test]
     fn token_kinds_stay_inside_the_visible_set() {
         // Kinds outside the renderer's table would be invisible; the palette
-        // must never produce them (e.g. Variable is deliberately excluded).
+        // must never produce them. `variable` appears only with the
+        // default-library modifier (builtin slot, immune to the IDE's
+        // built-in rainbow re-hash); bare variables and parameters never.
         let _host = MockHost::install();
         let mut plugin = Main;
         let tokens = plugin.semantic_tokens(&doc("go", "package p\nfunc alphaOne() { var betaTwo = alphaOne() }\n"));
         for t in &tokens {
-            assert_ne!(t.kind, TokenKind::Variable);
             assert_ne!(t.kind, TokenKind::Parameter);
+            if t.kind == TokenKind::Variable {
+                assert!(t.modifiers.contains(&openidea_plugin::semantic_tokens::TokenModifier::DefaultLibrary));
+            }
         }
     }
 }

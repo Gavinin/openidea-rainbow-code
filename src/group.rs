@@ -9,11 +9,17 @@
 //! every identifier is colored.
 //!
 //! Slot assignment hashes the group key with FNV-1a (the same hash family the
-//! IDE's own rainbow highlighting uses): identical input → identical colors,
-//! and adding one identifier never recolors unrelated groups.
+//! IDE's own rainbow highlighting uses): identical input → identical colors.
+//! Groups keep their hash slot forever — adding an identifier never recolors
+//! an existing group. Singletons probe for a slot whose render class
+//! (`palette::RENDER_CLASS`) is still unused in the file, so unrelated
+//! standalone names look different even on themes where some slots fall back
+//! to the same color.
 
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
+
+use crate::palette::{RENDER_CLASS, SLOTS};
 
 /// One `(byte span, palette slot)` pair per identifier occurrence, in
 /// document order.
@@ -101,7 +107,10 @@ pub fn assign(text: &str, spans: &[Range<usize>], colors: usize, min_word: usize
     let shared_prefix: HashSet<&String> = prefixes.iter().filter(|(_, n)| **n >= 2).map(|(w, _)| w).collect();
     let shared_suffix: HashSet<&String> = suffixes.iter().filter(|(_, n)| **n >= 2).map(|(w, _)| w).collect();
 
-    let mut slot_of: HashMap<&str, usize> = HashMap::new();
+    // Group keys (shared prefix/suffix words) and singleton keys (own name).
+    let mut key_of: HashMap<&str, String> = HashMap::new();
+    let mut groups: Vec<(String, usize)> = Vec::new();
+    let mut singletons: Vec<(String, usize)> = Vec::new();
     for &name in &seen {
         let prefix = first_of.get(name).filter(|w| shared_prefix.contains(*w));
         let suffix = last_of.get(name).filter(|w| shared_suffix.contains(*w));
@@ -118,13 +127,59 @@ pub fn assign(text: &str, spans: &[Range<usize>], colors: usize, min_word: usize
             (None, Some(s)) => format!("s:{s}"),
             (None, None) => format!("n:{}", name.to_lowercase()),
         };
-        slot_of.insert(name, (fnv1a(&key) % colors as u32) as usize);
+        let slot = (fnv1a(&key) % colors as u32) as usize;
+        if key.starts_with("n:") {
+            singletons.push((key.clone(), slot));
+        } else {
+            groups.push((key.clone(), slot));
+        }
+        key_of.insert(name, key);
+    }
+
+    // Groups keep their pure hash slots: adding an identifier to the file
+    // never recolors an existing group. Two groups colliding on one slot
+    // share it — that is the price of absolute stability.
+    let colors = colors.min(SLOTS);
+    let class = |slot: usize| RENDER_CLASS[slot % SLOTS];
+    let mut claimed_slot = vec![false; colors];
+    let mut claimed_class = HashSet::new();
+    for (_, slot) in &groups {
+        claimed_slot[*slot] = true;
+        claimed_class.insert(class(*slot));
+    }
+
+    // Singletons probe for a free slot with a render class not yet used in
+    // the file, so unrelated names (`mp`, `appid`, `secret`) look different
+    // even on themes where some slots fall back to the same color. A
+    // singleton keeps its hash slot when both the slot and its render class
+    // are free; otherwise it takes the lowest qualifying slot, falling back
+    // to any free slot (then the hash slot) when classes are exhausted.
+    singletons.sort();
+    let mut slot_of: HashMap<String, usize> = HashMap::new();
+    for (key, hash_slot) in singletons {
+        let qualifying =
+            |slot: usize| !claimed_slot[slot] && !claimed_class.contains(&class(slot));
+        let chosen = if qualifying(hash_slot) {
+            hash_slot
+        } else {
+            (0..colors)
+                .find(|&slot| qualifying(slot))
+                .or_else(|| (!claimed_slot[hash_slot]).then_some(hash_slot))
+                .or_else(|| (0..colors).find(|&slot| !claimed_slot[slot]))
+                .unwrap_or(hash_slot)
+        };
+        claimed_slot[chosen] = true;
+        claimed_class.insert(class(chosen));
+        slot_of.insert(key, chosen);
+    }
+    for (key, slot) in groups {
+        slot_of.insert(key, slot);
     }
 
     Assignment {
         colored: spans
             .iter()
-            .map(|span| (span.clone(), slot_of[&text[span.clone()]]))
+            .map(|span| (span.clone(), slot_of[&key_of[&text[span.clone()]]]))
             .collect(),
     }
 }
@@ -230,7 +285,9 @@ mod tests {
         let text2 = "userName userAge fooCount barCount zebra yodel";
         let names2 = ["userName", "userAge", "fooCount", "barCount", "zebra", "yodel"];
         let after = slots(text2, &names2, 8);
-        assert_eq!(before, after[..5], "existing groups keep their slots");
+        // Groups keep their pure hash slots; singletons (zebra) probe for a
+        // free render class and may shift when a new singleton is added.
+        assert_eq!(before[..4], after[..4], "existing groups keep their slots");
     }
 
     #[test]
@@ -248,5 +305,30 @@ mod tests {
         let spans = [0..8, 11..19];
         let a = assign(text, &spans, 8, 2);
         assert_eq!(a.colored[0].1, a.colored[1].1);
+    }
+}
+
+#[cfg(test)]
+mod repro_tests {
+    use super::*;
+
+    #[test]
+    fn unrelated_singletons_get_distinct_slots_and_render_classes() {
+        // Field report: `mp`, `appid`, `secret` in one expression all
+        // rendered in the same color.
+        let text = "content := headers + string(mp) + appid + secret";
+        let names = ["content", "headers", "string", "mp", "appid", "secret"];
+        let spans: Vec<Range<usize>> = names.iter()
+            .map(|n| { let i = text.find(n).unwrap(); i..i + n.len() }).collect();
+        let a = assign(text, &spans, 12, 2);
+        let slots: Vec<usize> = a.colored.iter().map(|(_, s)| *s).collect();
+        let mut distinct_slots = slots.clone();
+        distinct_slots.sort();
+        distinct_slots.dedup();
+        assert_eq!(distinct_slots.len(), slots.len(), "distinct slots: {slots:?}");
+        let mut classes: Vec<usize> = slots.iter().map(|&s| RENDER_CLASS[s]).collect();
+        classes.sort();
+        classes.dedup();
+        assert_eq!(classes.len(), slots.len(), "distinct render classes: {slots:?}");
     }
 }
