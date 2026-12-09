@@ -9,10 +9,10 @@
     "colors": {
       "type": "integer",
       "title": "Number of colors",
-      "description": "How many palette slots groups are spread over (2–12).",
-      "default": 12,
+      "description": "How many palette slots groups are spread over (2–19). All 19 need the bundled Rainbow Code themes; other themes show fewer distinct colors.",
+      "default": 19,
       "minimum": 2,
-      "maximum": 12
+      "maximum": 19
     },
     "minWordLength": {
       "type": "integer",

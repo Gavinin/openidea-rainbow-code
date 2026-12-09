@@ -1,7 +1,7 @@
 id = "gavinin.openidea-rainbow-code"
 name = "Rainbow Code"
-version = "0.3.0"
-description = "An OpenIDEA plugin that colors identifiers per file: names sharing a prefix or suffix get one color, different groups get different colors. Ships Rainbow Code Dark/Light themes with curated palettes."
+version = "0.3.1"
+description = "An OpenIDEA plugin that colors identifiers per file: names sharing a prefix or suffix get one color, different groups get different colors. Ships Rainbow Code Dark/Light themes with curated 19-color palettes."
 authors = ["Gavinin"]
 categories = ["tools"]
 engines.openidea = "^1.3"
@@ -33,9 +33,9 @@ languages = [
 title = "Rainbow Code"
 schema = "settings.schema.json"
 
-# Curated palettes for the twelve palette slots. The plugin works on any theme
-# (6–7 slots are distinct in the default themes); select one of these under
-# Settings › Appearance for the full rainbow.
+# Curated palettes for the nineteen palette slots. The plugin works on any
+# theme (~10 slots are distinct in the default themes); select one of these
+# under Settings › Appearance for the full rainbow.
 [[contributes.themes]]
 path = "themes/rainbow-code-dark.theme.json"
 editor-scheme = "themes/rainbow-code-dark.scheme.json"

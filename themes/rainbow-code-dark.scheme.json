@@ -1,31 +1,49 @@
-// The twelve palette slots of the Rainbow Code plugin (see src/palette.rs),
-// plus the IDE's own rainbow scale aligned to the same palette. Every color
-// has ≥ 4.5:1 WCAG contrast against the #2b2b2b editor background.
-// Hues: yellow 44°, blue 207°, mauve 303°, green 122°, orange 31°,
-//       teal 173°, periwinkle 231°, yellow-green 83°, rose 343°,
-//       violet 265°, aqua 162°, salmon 14°.
+// The nineteen palette slots of the Rainbow Code plugin (see
+// src/palette.rs), plus the Java alias variables for the builtin-family
+// slots (the Java language hook strips default-library classes, so the
+// aliases carry their colors) and the IDE's own rainbow scale aligned to
+// the first five slots. Every color has >= 4.5:1 WCAG contrast against the
+// #2b2b2b editor background. Hues are ~19 degrees apart in OKLCH.
+//
+// NOTE: --syn-constant-italic/--syn-static-property-italic/--syn-static-italic
+// are normalized to normal so the italic-holding slots (enum member, static
+// property, parameter) do not read as emphasis. Side effect: LSP statics
+// elsewhere lose their italic too.
 {
   "name": "Rainbow Code Dark",
   "tokens": {
-    "--syn-function": "#E8BA36",
-    "--syn-property": "#359FF4",
-    "--syn-annotation": "#c98bc6",
-    "--syn-decorator": "#54A857",
-    "--syn-constant": "#E07C10",
+    "--syn-function": "#1AC095",
+    "--syn-property": "#00BCCF",
+    "--syn-annotation": "#73A3FC",
+    "--syn-self": "#9699FA",
+    "--syn-constant": "#E68B44",
     "--syn-constant-italic": "normal",
-    "--syn-type": "#20B2A0",
-    "--syn-namespace": "#8e9cf0",
-    "--syn-function-call": "#9fbf6b",
-    "--syn-builtin": "#E57A96",
-    "--syn-static-property": "#B88CF5",
+    "--syn-type": "#C1A21F",
+    "--syn-keyword": "#EF7D81",
+    "--syn-function-call": "#4AADF5",
+    "--syn-builtin": "#EA7CA1",
+    "--syn-decorator": "#5BBD74",
+    "--syn-namespace": "#B28FEF",
+    "--syn-param": "#00C0B5",
+    "--syn-python-bytes": "#A7AD34",
+    "--syn-static-property": "#CA86DC",
     "--syn-static-property-italic": "normal",
-    "--syn-builtin-type": "#8FD8C0",
-    "--syn-builtin-function": "#F69C86",
+    "--syn-builtin-type": "#DC80C3",
+    "--syn-builtin-function": "#EE8361",
+    "--syn-global": "#D79628",
+    "--syn-escape": "#85B653",
+    "--syn-python-format": "#00B6E6",
 
-    "--syn-rainbow-1": "#E8BA36",
-    "--syn-rainbow-2": "#359FF4",
-    "--syn-rainbow-3": "#c98bc6",
-    "--syn-rainbow-4": "#54A857",
-    "--syn-rainbow-5": "#E07C10"
+    "--syn-java-enum": "#EA7CA1",
+    "--syn-java-type-parameter": "#EA7CA1",
+    "--syn-java-interface": "#EA7CA1",
+
+    "--syn-static-italic": "normal",
+
+    "--syn-rainbow-1": "#1AC095",
+    "--syn-rainbow-2": "#00BCCF",
+    "--syn-rainbow-3": "#73A3FC",
+    "--syn-rainbow-4": "#9699FA",
+    "--syn-rainbow-5": "#E68B44"
   }
 }
